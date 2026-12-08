@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Fanlar va testlar — Boshqaruv{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Fanlar va testlar</h1>
+    <p class="muted">Yangi fan qo‘shing, test yarating yoki savollarini boshqaring.</p>
+  </div>
+  <a href="{{ url_for('admin_test_new') }}" class="btn btn-primary btn-sm">+ Yangi test</a>
+</div>
+
+{% include "admin/_tabs.html" %}
+
+<div class="card">
+  <h2>Testlar ro‘yxati</h2>
+  {% if tests %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Test nomi</th>
+            <th>Fan</th>
+            <th>Savollar</th>
+            <th>Vaqt / O‘tish</th>
+            <th>Holat</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tests %}
+            <tr>
+              <td><strong>{{ t.title }}</strong> <span class="muted small-text">({{ t.acount }} urinish)</span></td>
+              <td>{{ t.subject_icon or '📘' }} {{ t.subject_name }}</td>
+              <td>{{ t.qcount }} ta</td>
+              <td>{{ t.duration_min ~ ' daq' if t.duration_min else 'Cheksiz' }} · {{ t.pass_percent }}%</td>
+              <td>
+                <span class="badge {% if t.is_published %}badge-pass{% else %}badge-warn{% endif %}">
+                  {{ 'Ochiq' if t.is_published else 'Qoralama' }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <a href="{{ url_for('admin_questions', tid=t.id) }}" class="btn btn-ghost btn-sm">Savollar</a>
+                <a href="{{ url_for('admin_import', tid=t.id) }}" class="btn btn-ghost btn-sm">Import</a>
+                <a href="{{ url_for('admin_test_edit', tid=t.id) }}" class="btn btn-ghost btn-sm">Tahrir</a>
+                <form method="post" action="{{ url_for('admin_test_delete', tid=t.id) }}" class="inline-form" onsubmit="return confirm('Test va barcha natijalari o‘chirilsinmi?');">
+                  {{ csrf() }}
+                  <button type="submit" class="btn btn-danger btn-sm">O‘chirish</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Hali testlar yaratilmagan.</p>
+  {% endif %}
+</div>
+
+<div class="card section-gap">
+  <h2>Fanlar</h2>
+  <form method="post" action="{{ url_for('admin_subject_add') }}" class="inline-add-form">
+    {{ csrf() }}
+    <input type="text" name="icon" maxlength="4" placeholder="📘" class="icon-input" value="📘">
+    <input type="text" name="name" maxlength="40" required placeholder="Yangi fan nomi (masalan: Fizika)">
+    <button type="submit" class="btn btn-primary btn-sm">Fan qo‘shish</button>
+  </form>
+
+  <div class="subject-chips">
+    {% for s in subjects %}
+      <div class="chip-item">
+        <span>{{ s.icon or '📘' }} <strong>{{ s.name }}</strong> <span class="muted">({{ s.n }} test)</span></span>
+        {% if s.n == 0 %}
+          <form method="post" action="{{ url_for('admin_subject_delete', sid=s.id) }}" class="inline-form">
+            {{ csrf() }}
+            <button type="submit" class="btn btn-ghost btn-xs">O‘chirish</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

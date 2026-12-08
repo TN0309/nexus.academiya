@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Foydalanuvchilar — NexusAcademy{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Foydalanuvchilar</h1>
+    <p>Platformadagi ro‘yxatdan o‘tgan foydalanuvchilar va rollar</p>
+  </div>
+</div>
+
+<div class="card table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Foydalanuvchi</th>
+        <th>Email</th>
+        <th>Rol</th>
+        <th>Tugallangan testlar</th>
+        <th>Amal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr class="{% if u.id == me.id %}is-me{% endif %}">
+        <td>{{ u.id }}</td>
+        <td><strong>{{ u.username }}</strong></td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge">{{ u.role }}</span></td>
+        <td>{{ u.n }}</td>
+        <td>
+          {% if u.id != me.id %}
+            <form method="post" action="{{ url_for('admin_user_role', uid=u.id) }}" class="inline-form">
+              {{ csrf() }}
+              <input type="hidden" name="role" value="{{ 'student' if u.role == 'admin' else 'admin' }}">
+              <button type="submit" class="btn btn-ghost btn-xs">
+                {{ 'Talaba qilish' if u.role == 'admin' else 'Admin qilish' }}
+              </button>
+            </form>
+          {% else %}
+            <span class="muted small-text">Siz</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="muted">Foydalanuvchilar topilmadi.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

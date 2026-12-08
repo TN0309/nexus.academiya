@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Profil — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Profil sozlamalari</h1>
+    <p class="muted">Shaxsiy ma’lumotlaringiz va umumiy test ko‘rsatkichlaringiz.</p>
+  </div>
+</div>
+
+<div class="profile-grid">
+  <div class="card">
+    <h2>Ma’lumotlarni tahrirlash</h2>
+    <form method="post" action="{{ url_for('profile') }}" class="form-stack">
+      {{ csrf() }}
+
+      <div class="field">
+        <label for="p-username">Ism</label>
+        <input id="p-username" name="username" type="text" maxlength="30" required
+               value="{{ me.username or '' }}">
+      </div>
+
+      <div class="field">
+        <label for="p-email">Email manzil</label>
+        <input id="p-email" type="email" value="{{ me.email }}" disabled>
+      </div>
+
+      <div class="field">
+        <label for="p-phone">Telefon raqam</label>
+        <input id="p-phone" name="phone" type="tel" value="{{ me.phone or '' }}"
+               placeholder="+998 90 123 45 67">
+      </div>
+
+      <button type="submit" class="btn btn-primary">Saqlash</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Umumiy natijalar</h2>
+    <div class="stats-grid compact-stats">
+      <div class="stat-card">
+        <span class="stat-label">Urinishlar</span>
+        <strong class="stat-value">{{ stats.taken }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">O‘rtacha</span>
+        <strong class="stat-value">{{ stats.avg }}%</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Eng yuqori</span>
+        <strong class="stat-value">{{ stats.best }}%</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">O‘tilgan</span>
+        <strong class="stat-value">{{ stats.passed }}</strong>
+      </div>
+    </div>
+
+    <h3>Oxirgi natijalar</h3>
+    {% if recent %}
+      <div class="mini-history">
+        {% for r in recent %}
+          <a href="{{ url_for('result', aid=r.id) }}" class="mini-history-row">
+            <div>
+              <strong>{{ r.title }}</strong>
+              <div class="muted small-text">{{ r.finished_at | dt }}</div>
+            </div>
+            <span class="badge {% if r.passed %}badge-pass{% else %}badge-fail{% endif %}">{{ r.percent }}%</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Hali urinishlar yo‘q.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

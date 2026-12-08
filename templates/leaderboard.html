@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Reyting — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Ishtirokchilar reytingi</h1>
+    <p class="muted">Har bir test bo‘yicha eng yuqori natijalar yig‘indisi asosida tuzilgan jadval.</p>
+  </div>
+  {% if mine %}
+    <span class="badge badge-pass">Sizning o‘rningiz: #{{ mine }}</span>
+  {% endif %}
+</div>
+
+{% if board %}
+  <div class="card table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ishtirokchi</th>
+          <th>Ballar yig‘indisi</th>
+          <th>Ishlangan testlar</th>
+          <th>O‘rtacha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in board %}
+          <tr class="{% if me and row.id == me.id %}is-me{% endif %}">
+            <td><strong>{{ loop.index }}</strong></td>
+            <td>
+              {{ row.username or 'Foydalanuvchi' }}
+              {% if me and row.id == me.id %}<span class="badge">Siz</span>{% endif %}
+            </td>
+            <td><strong>{{ row.points }}</strong></td>
+            <td>{{ row.tests }} ta</td>
+            <td>{{ row.avg }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-box">
+    <p class="muted">Reytingda ko‘rsatish uchun hali natijalar yo‘q.</p>
+  </div>
+{% endif %}
+{% endblock %}

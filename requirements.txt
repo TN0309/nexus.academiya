@@ -1,0 +1,6 @@
+Flask==3.0.2
+Werkzeug==3.0.1
+Flask
+Werkzeug
+gunicorn
+psycopg2-binary

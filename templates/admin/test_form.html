@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Yangi test' if is_new else 'Testni tahrirlash' }} — Boshqaruv{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('admin_tests') }}">← Testlarga qaytish</a>
+</div>
+
+<div class="card form-card">
+  <h1>{{ 'Yangi test yaratish' if is_new else 'Testni tahrirlash' }}</h1>
+
+  <form method="post" class="form-stack">
+    {{ csrf() }}
+
+    <div class="field">
+      <label for="t-title">Test nomi</label>
+      <input id="t-title" name="title" type="text" maxlength="120" required value="{{ t.title or '' }}" placeholder="Masalan: Python asoslari">
+    </div>
+
+    <div class="field">
+      <label for="t-subject">Fan</label>
+      <select id="t-subject" name="subject_id" required>
+        <option value="">Fanni tanlang</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}" {% if t.subject_id == s.id %}selected{% endif %}>{{ s.icon or '📘' }} {{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="t-desc">Tavsif</label>
+      <textarea id="t-desc" name="description" rows="3" placeholder="Test mavzulari va qisqa izoh">{{ t.description or '' }}</textarea>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="t-dur">Davomiyligi (daqiqa, 0 = cheksiz)</label>
+        <input id="t-dur" name="duration_min" type="number" min="0" max="300" value="{{ t.duration_min if t.duration_min is not none else 10 }}">
+      </div>
+      <div class="field">
+        <label for="t-pass">O‘tish foizi (1–100)</label>
+        <input id="t-pass" name="pass_percent" type="number" min="1" max="100" value="{{ t.pass_percent if t.pass_percent is not none else 60 }}">
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" name="is_published" value="1" {% if t.is_published %}checked{% endif %}>
+      <span>Talabalarga ko‘rsatish (ochiq test)</span>
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ 'Yaratish va savol qo‘shish' if is_new else 'Saqlash' }}</button>
+      <a href="{{ url_for('admin_tests') }}" class="btn btn-ghost">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

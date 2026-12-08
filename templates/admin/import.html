@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Matndan import: {{ t.title }} — Boshqaruv{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('admin_questions', tid=t.id) }}">← Savollarga qaytish</a>
+</div>
+
+<div class="card form-card">
+  <h1>Savollarni matndan import qilish</h1>
+  <p class="muted">Test: <strong>{{ t.title }}</strong>. Har bir savolni bo‘sh qator bilan ajrating.</p>
+
+  <div class="sample-box">
+    <strong>Namuna format:</strong>
+    <pre>1. 2 + 2 nechaga teng?
+A) 3
+B) 4
+C) 5
+D) 6
+Javob: B
+Izoh: 2 ga 2 ni qo‘shganda 4 chiqadi.</pre>
+  </div>
+
+  <form method="post" class="form-stack">
+    {{ csrf() }}
+    <div class="field">
+      <label for="bulk-text">Savollar matni</label>
+      <textarea id="bulk-text" name="bulk" rows="12" required placeholder="Savollarni shu yerga joylashtiring...">{{ bulk or '' }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Import qilish</button>
+      <a href="{{ url_for('admin_questions', tid=t.id) }}" class="btn btn-ghost">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

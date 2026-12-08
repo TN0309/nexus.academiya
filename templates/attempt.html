@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }} — Imtihon{% endblock %}
+{% block body_class %}exam-mode{% endblock %}
+
+{% block content %}
+<div class="exam-topbar card">
+  <div class="exam-title-wrap">
+    <span class="badge">IMTIHON VARAQASI</span>
+    <h1>{{ t.title }}</h1>
+  </div>
+
+  <div class="exam-controls">
+    <span class="save-status muted" id="save-status">Saqlangan</span>
+    {% if left is not none %}
+      <div class="timer-box" id="timer-box" data-left="{{ left }}">
+        Qolgan vaqt: <strong id="timer-display">--:--</strong>
+      </div>
+    {% else %}
+      <div class="timer-box timer-unlimited">Vaqt cheklanmagan</div>
+    {% endif %}
+    <button type="button" class="btn btn-primary btn-sm" id="btn-open-submit">Yakunlash</button>
+  </div>
+</div>
+
+<div class="exam-layout">
+  <section class="exam-sheet">
+    {% for item in data %}
+      {% set qid_str = item.id | string %}
+      {% set chosen = answers.get(qid_str) %}
+      <article class="card question-card" id="q-card-{{ loop.index0 }}" data-qid="{{ item.id }}">
+        <div class="q-header">
+          <span class="q-num">{{ loop.index }}-savol</span>
+          <button type="button" class="flag-btn" data-index="{{ loop.index0 }}" title="Keyinroq ko‘rish uchun belgilash">
+            Belgilash
+          </button>
+        </div>
+
+        <p class="q-text">{{ item.text }}</p>
+
+        <div class="omr-options" role="radiogroup" aria-label="{{ loop.index }}-savol variantlari">
+          {% set letters = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+          {% for opt in item.options %}
+            {% set is_sel = (chosen is not none and chosen | int == opt.i | int) %}
+            <label class="omr-choice {% if is_sel %}selected{% endif %}">
+              <input type="radio"
+                     name="q_{{ item.id }}"
+                     value="{{ opt.i }}"
+                     {% if is_sel %}checked{% endif %}>
+              <span class="omr-circle">{{ letters[loop.index0] if loop.index0 < letters|length else loop.index }}</span>
+              <span class="omr-label">{{ opt.t }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  <aside class="card exam-nav">
+    <h2>Savollar xaritasi</h2>
+    <p class="muted small-text">Belgilangan: <strong id="answered-count">0</strong> / {{ data | length }}</p>
+
+    <div class="nav-grid" id="nav-grid">
+      {% for item in data %}
+        <button type="button" class="nav-cell" data-target="{{ loop.index0 }}">{{ loop.index }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="nav-legend">
+      <span><i class="leg-dot leg-ans"></i> Javob berilgan</span>
+      <span><i class="leg-dot leg-flag"></i> Belgilangan</span>
+    </div>
+
+    <div class="exam-nav-footer">
+      <button type="button" class="btn btn-primary btn-block" id="btn-submit-side">Testni topshirish</button>
+    </div>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="submit-modal" hidden>
+  <div class="card modal-card">
+    <h2>Testni yakunlaysizmi?</h2>
+    <p class="muted">
+      Jami <strong>{{ data | length }}</strong> ta savoldan <strong id="modal-ans-count">0</strong> tasiga javob berilgan.
+      Yakunlangach javoblarni o‘zgartirib bo‘lmaydi.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="btn-cancel-submit">Davom etish</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-submit">Ha, yakunlash</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script data-save-url="{{ url_for('api_save', aid=a.id) }}"
+        data-submit-url="{{ url_for('api_submit', aid=a.id) }}"
+        data-csrf="{{ csrf_token() }}"
+        data-dashboard-url="{{ url_for('dashboard') }}">
+(function() {
+  const script = document.currentScript;
+  const saveUrl = script.dataset.saveUrl;
+  const submitUrl = script.dataset.submitUrl;
+  const csrf = script.dataset.csrf;
+  const dashboardUrl = script.dataset.dashboardUrl;
+  const cards = Array.from(document.querySelectorAll('.question-card'));
+  const navCells = Array.from(document.querySelectorAll('.nav-cell'));
+  const flagged = new Set();
+  const answers = {};
+  const pendingPatch = {};
+  let submitting = false;
+  let saveTimer = null;
+  let timerId = null;
+
+  cards.forEach(card => {
+    const qid = String(card.dataset.qid);
+    const checked = card.querySelector('input[type="radio"]:checked');
+    if (checked) {
+      answers[qid] = parseInt(checked.value, 10);
+    }
+  });
+
+  function updateMap() {
+    let ansCount = 0;
+    cards.forEach((card, idx) => {
+      const qid = String(card.dataset.qid);
+      const hasAns = Object.prototype.hasOwnProperty.call(answers, qid);
+      if (hasAns) ansCount += 1;
+      const cell = navCells[idx];
+      if (cell) {
+        cell.classList.toggle('answered', hasAns);
+        cell.classList.toggle('flagged', flagged.has(idx));
+      }
+    });
+    const elCount = document.getElementById('answered-count');
+    const elModal = document.getElementById('modal-ans-count');
+    if (elCount) elCount.textContent = String(ansCount);
+    if (elModal) elModal.textContent = String(ansCount);
+  }
+
+  function setStatus(text) {
+    const el = document.getElementById('save-status');
+    if (el) el.textContent = text;
+  }
+
+  async function flushSave() {
+    if (submitting) return;
+    const keys = Object.keys(pendingPatch);
+    if (!keys.length) return;
+
+    const payload = Object.assign({}, pendingPatch);
+    keys.forEach(k => delete pendingPatch[k]);
+
+    setStatus('Saqlanmoqda...');
+    try {
+      const res = await fetch(saveUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ answers: payload })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data && data.finished && data.redirect) {
+        if (timerId) clearInterval(timerId);
+        window.location.href = data.redirect;
+        return;
+      }
+      setStatus('Saqlangan');
+    } catch (e) {
+      Object.assign(pendingPatch, payload);
+      setStatus('Qayta uriniladi...');
+    }
+  }
+
+  function queueSave(qid, val) {
+    answers[qid] = val;
+    pendingPatch[qid] = val;
+    updateMap();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 200);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && Object.keys(pendingPatch).length) {
+      clearTimeout(saveTimer);
+      flushSave();
+    }
+  });
+
+  cards.forEach((card, idx) => {
+    const qid = String(card.dataset.qid);
+    const labels = Array.from(card.querySelectorAll('.omr-choice'));
+    labels.forEach(lbl => {
+      const inp = lbl.querySelector('input[type="radio"]');
+      if (!inp) return;
+      inp.addEventListener('change', () => {
+        labels.forEach(l => l.classList.remove('selected'));
+        if (inp.checked) {
+          lbl.classList.add('selected');
+          queueSave(qid, parseInt(inp.value, 10));
+        }
+      });
+    });
+
+    const flagBtn = card.querySelector('.flag-btn');
+    if (flagBtn) {
+      flagBtn.addEventListener('click', () => {
+        if (flagged.has(idx)) {
+          flagged.delete(idx);
+          flagBtn.classList.remove('active');
+        } else {
+          flagged.add(idx);
+          flagBtn.classList.add('active');
+        }
+        updateMap();
+      });
+    }
+  });
+
+  navCells.forEach(cell => {
+    cell.addEventListener('click', () => {
+      const idx = parseInt(cell.dataset.target, 10);
+      const target = cards[idx];
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  });
+
+  async function submitAttempt() {
+    if (submitting) return;
+    submitting = true;
+    clearTimeout(saveTimer);
+    if (timerId) clearInterval(timerId);
+    setStatus('Topshirilmoqda...');
+    try {
+      const res = await fetch(submitUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ answers })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      window.location.href = (data && data.redirect) ? data.redirect : dashboardUrl;
+    } catch (e) {
+      submitting = false;
+      setStatus('Xato, qayta bosing');
+    }
+  }
+
+  const modal = document.getElementById('submit-modal');
+  function openModal() {
+    updateMap();
+    if (modal) modal.hidden = false;
+  }
+  function closeModal() {
+    if (modal) modal.hidden = true;
+  }
+
+  document.getElementById('btn-open-submit')?.addEventListener('click', openModal);
+  document.getElementById('btn-submit-side')?.addEventListener('click', openModal);
+  document.getElementById('btn-cancel-submit')?.addEventListener('click', closeModal);
+  document.getElementById('btn-confirm-submit')?.addEventListener('click', submitAttempt);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  const timerBox = document.getElementById('timer-box');
+  const timerDisp = document.getElementById('timer-display');
+  if (timerBox && timerDisp) {
+    let left = parseInt(timerBox.dataset.left, 10);
+    if (Number.isNaN(left)) left = 0;
+    function renderTimer() {
+      const sec = Math.max(0, left);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      timerDisp.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      timerBox.classList.toggle('timer-low', sec <= 60);
+    }
+    renderTimer();
+    if (left <= 0) {
+      submitAttempt();
+    } else {
+      timerId = setInterval(() => {
+        left -= 1;
+        renderTimer();
+        if (left < 0) {
+          submitAttempt();
+        }
+      }, 1000);
+    }
+  }
+
+  updateMap();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}NexusAcademy — Onlayn test va imtihon platformasi{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">ONLAYN IMTIHON TIZIMI</span>
+    <h1 class="hero-title">Bilimingizni aniq va tez sinovdan o‘tkazing</h1>
+    <p class="hero-text">
+      Taymerli testlar, har urinishda aralashadigan savol va variantlar, avtomatik saqlanadigan javoblar
+      hamda har bir savol bo‘yicha batafsil tahlil.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Ro‘yxatdan o‘tish</a>
+      <a href="{{ url_for('login') }}" class="btn btn-secondary">Akkauntga kirish</a>
+    </div>
+  </div>
+
+  <div class="hero-sheet sheet-card">
+    <div class="sheet-header">
+      <span class="badge">NAMUNA VAROQ</span>
+      <span class="muted">Javob belgisi</span>
+    </div>
+    <div class="omr-demo-row">
+      <span class="omr-q">1.</span>
+      <span class="omr-bubble">A</span>
+      <span class="omr-bubble filled">B</span>
+      <span class="omr-bubble">C</span>
+      <span class="omr-bubble">D</span>
+    </div>
+    <div class="omr-demo-row">
+      <span class="omr-q">2.</span>
+      <span class="omr-bubble">A</span>
+      <span class="omr-bubble">B</span>
+      <span class="omr-bubble filled">C</span>
+      <span class="omr-bubble">D</span>
+    </div>
+    <div class="omr-demo-row">
+      <span class="omr-q">3.</span>
+      <span class="omr-bubble filled">A</span>
+      <span class="omr-bubble">B</span>
+      <span class="omr-bubble">C</span>
+      <span class="omr-bubble">D</span>
+    </div>
+    <div class="sheet-footer">
+      <span class="stamp stamp-pass">NATIJA TAHLILI TAYYOR</span>
+    </div>
+  </div>
+</section>
+
+<section id="subjects" class="section">
+  <div class="section-head">
+    <h2>Mavjud fanlar</h2>
+    <p class="muted">Ro‘yxatdan o‘tib, ochiq testlarni ishlashni boshlashingiz mumkin.</p>
+  </div>
+
+  {% if subjects %}
+    <div class="grid-3">
+      {% for s in subjects %}
+        <div class="card subject-card">
+          <div class="subject-icon">{{ s.icon or '📘' }}</div>
+          <h3>{{ s.name }}</h3>
+          <p class="muted">{{ s.n }} ta faol test</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card empty-box">
+      <p class="muted">Hozircha ochiq testlar mavjud emas.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section id="rules" class="section">
+  <div class="section-head">
+    <h2>Qanday ishlaydi?</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>1. Testni boshlang</h3>
+      <p class="muted">Savollar soni, ajratilgan vaqt va o‘tish foizi bilan tanishib, imtihonni boshlang.</p>
+    </div>
+    <div class="card">
+      <h3>2. Javoblarni belgilang</h3>
+      <p class="muted">Variantlarni sichqoncha yoki A–D tugmalari bilan tanlang — javoblar saqlanib boradi.</p>
+    </div>
+    <div class="card">
+      <h3>3. Tahlilni ko‘ring</h3>
+      <p class="muted">Yakunlagach, foiz natija, o‘tish holati va har bir savolning izohi chiqadi.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

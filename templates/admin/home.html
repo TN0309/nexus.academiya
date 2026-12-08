@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Boshqaruv paneli — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Administrator paneli</h1>
+    <p class="muted">Fanlar, testlar, savollar, foydalanuvchilar va natijalarni boshqaring.</p>
+  </div>
+  <a href="{{ url_for('admin_test_new') }}" class="btn btn-primary btn-sm">+ Yangi test</a>
+</div>
+
+{% include "admin/_tabs.html" %}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Foydalanuvchilar</span>
+    <strong class="stat-value">{{ counts.users }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Testlar</span>
+    <strong class="stat-value">{{ counts.tests }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Savollar</span>
+    <strong class="stat-value">{{ counts.questions }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Yakunlangan urinishlar</span>
+    <strong class="stat-value">{{ counts.attempts }}</strong>
+  </div>
+</div>
+
+<div class="card">
+  <h2>So‘nggi natijalar</h2>
+  {% if recent %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ishtirokchi</th>
+            <th>Test</th>
+            <th>Natija</th>
+            <th>Sana</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent %}
+            <tr>
+              <td>{{ r.username or '—' }}</td>
+              <td>{{ r.title }}</td>
+              <td>
+                <span class="badge {% if r.passed %}badge-pass{% else %}badge-fail{% endif %}">{{ r.percent }}%</span>
+              </td>
+              <td class="muted">{{ r.finished_at | dt }}</td>
+              <td class="text-right"><a href="{{ url_for('result', aid=r.id) }}" class="btn btn-ghost btn-sm">Ko‘rish</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Hali natijalar yo‘q.</p>
+  {% endif %}
+</div>
+{% endblock %}

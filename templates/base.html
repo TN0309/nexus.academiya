@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}NexusAcademy{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% set ep = request.endpoint or '' %}
+
+  <header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="{{ url_for('dashboard' if me else 'landing') }}">
+      {% include '_logo.html' %}
+    </a>
+
+    {% if me %}
+      <nav class="nav-links" aria-label="Asosiy menyu">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if ep in ('dashboard', 'test_intro', 'attempt') %}active{% endif %}">Testlar</a>
+        <a href="{{ url_for('history') }}" class="nav-link {% if ep in ('history', 'result') %}active{% endif %}">Natijalarim</a>
+        <a href="{{ url_for('leaderboard') }}" class="nav-link {% if ep == 'leaderboard' %}active{% endif %}">Reyting</a>
+        {% if me.role == 'admin' %}
+          <a href="{{ url_for('admin_home') }}" class="nav-link {% if ep.startswith('admin') %}active{% endif %}">Boshqaruv</a>
+        {% endif %}
+      </nav>
+
+      <details class="usermenu">
+        <summary class="user-trigger">
+          <span class="avatar">{{ (me.username or 'U')[:1]|upper }}</span>
+          <span class="user-name">{{ me.username or 'Foydalanuvchi' }}</span>
+        </summary>
+        <div class="menu-dropdown">
+          <div class="menu-who">
+            <strong>{{ me.username or 'Foydalanuvchi' }}</strong>
+            <span class="muted small-text">{{ me.email }}</span>
+          </div>
+          <hr>
+          <a href="{{ url_for('profile') }}">Profil</a>
+          {% if me.role == 'admin' %}
+            <a href="{{ url_for('admin_home') }}">Boshqaruv paneli</a>
+          {% endif %}
+          <hr>
+          <a href="{{ url_for('logout') }}" class="danger-link">Chiqish</a>
+        </div>
+      </details>
+    {% else %}
+      <div class="nav-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">Kirish</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Ro‘yxatdan o‘tish</a>
+      </div>
+    {% endif %}
+  </div>
+</header>
+
+  <main class="page-main">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, msg in messages %}
+              <div class="flash flash-{{ category if category in ('success', 'error') else 'info' }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  {% if me %}
+    <nav class="bottomnav" aria-label="Mobil menyu">
+      <a href="{{ url_for('dashboard') }}" class="{% if ep in ('dashboard', 'test_intro', 'attempt') %}active{% endif %}">
+        <span>📝</span>Testlar
+      </a>
+      <a href="{{ url_for('history') }}" class="{% if ep in ('history', 'result') %}active{% endif %}">
+        <span>📊</span>Natijalar
+      </a>
+      <a href="{{ url_for('leaderboard') }}" class="{% if ep == 'leaderboard' %}active{% endif %}">
+        <span>🏆</span>Reyting
+      </a>
+      <a href="{{ url_for('profile') }}" class="{% if ep == 'profile' %}active{% endif %}">
+        <span>👤</span>Profil
+      </a>
+    </nav>
+  {% endif %}
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>NexusAcademy — Onlayn test platformasi</span>
+      <span class="muted">Javoblar varaqasi (OMR) tizimi</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

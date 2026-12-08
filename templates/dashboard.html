@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Testlar — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Testlar paneli</h1>
+    <p class="muted">Fan bo‘yicha filtrlash yoki qidiruv orqali testni tanlang.</p>
+  </div>
+</div>
+
+{% if pending %}
+  <div class="card pending-banner">
+    <div>
+      <strong>Tugallanmagan urinishlar bor</strong>
+      <p class="muted">Istalgan testni qolgan joyidan davom ettirishingiz mumkin.</p>
+    </div>
+    <div class="pending-list">
+      {% for p in pending %}
+        <a href="{{ url_for('attempt_page', aid=p.id) }}" class="btn btn-sm btn-primary">
+          {{ p.title }}
+          {% if p.left is not none %}({{ (p.left if p.left > 0 else 0) | dur }}){% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Ishlangan urinishlar</span>
+    <strong class="stat-value">{{ stats.taken }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">O‘rtacha natija</span>
+    <strong class="stat-value">{{ stats.avg }}%</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Eng yuqori ball</span>
+    <strong class="stat-value">{{ stats.best }}%</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Muvaffaqiyatli</span>
+    <strong class="stat-value">{{ stats.passed }}</strong>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="filter-pills" role="group" aria-label="Fanlar filtri">
+    <button type="button" class="pill active" data-subject="all">Barchasi</button>
+    {% for s in subjects %}
+      <button type="button" class="pill" data-subject="{{ s.id }}">{{ s.icon or '📘' }} {{ s.name }}</button>
+    {% endfor %}
+  </div>
+  <div class="search-box">
+    <input type="search" id="test-search" placeholder="Test nomi bo‘yicha qidirish...">
+  </div>
+</div>
+
+{% if tests %}
+  <div class="grid-2" id="tests-grid">
+    {% for t in tests %}
+      {% set b = best.get(t.id) %}
+      <article class="card test-card" data-subject="{{ t.subject_id }}" data-title="{{ t.title | lower }} {{ t.subject_name | lower }}">
+        <div class="test-card-top">
+          <span class="badge">{{ t.subject_icon or '📘' }} {{ t.subject_name }}</span>
+          {% if b is not none %}
+            <span class="badge {% if b >= t.pass_percent %}badge-pass{% else %}badge-warn{% endif %}">
+              Eng yaxshi: {{ b }}%
+            </span>
+          {% else %}
+            <span class="badge badge-muted">Yangi</span>
+          {% endif %}
+        </div>
+
+        <h3>{{ t.title }}</h3>
+        <p class="muted test-desc">{{ t.description or 'Onlayn nazorat testi.' }}</p>
+
+        <div class="test-meta">
+          <span>{{ t.qcount }} ta savol</span>
+          <span>{{ t.duration_min ~ ' daqiqa' if t.duration_min else 'Vaqt cheklanmagan' }}</span>
+          <span>O‘tish: {{ t.pass_percent }}%</span>
+        </div>
+
+        <div class="test-card-actions">
+          <a href="{{ url_for('test_intro', tid=t.id) }}" class="btn btn-primary btn-block">Test sahifasiga o‘tish</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-box">
+    <p class="muted">Hozircha savollari bor ochiq testlar yo‘q.</p>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const pills = document.querySelectorAll('.pill[data-subject]');
+  const search = document.getElementById('test-search');
+  const cards = document.querySelectorAll('.test-card');
+  let activeSubject = 'all';
+
+  function applyFilter() {
+    const q = (search ? search.value : '').trim().toLowerCase();
+    cards.forEach(card => {
+      const subOk = activeSubject === 'all' || card.dataset.subject === activeSubject;
+      const textOk = !q || (card.dataset.title || '').includes(q);
+      card.style.display = (subOk && textOk) ? '' : 'none';
+    });
+  }
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeSubject = pill.dataset.subject;
+      applyFilter();
+    });
+  });
+
+  if (search) {
+    search.addEventListener('input', applyFilter);
+  }
+})();
+</script>
+{% endblock %}

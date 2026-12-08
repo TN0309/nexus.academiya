@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }} — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('dashboard') }}">← Testlar paneli</a>
+</div>
+
+<div class="page-head">
+  <div>
+    <span class="badge">{{ t.subject_icon or '📘' }} {{ t.subject_name }}</span>
+    <h1 class="section-gap">{{ t.title }}</h1>
+    {% if t.description %}
+      <p>{{ t.description }}</p>
+    {% endif %}
+  </div>
+
+  <div class="actions-row">
+    {% if cur %}
+      <a href="{{ url_for('attempt_page', aid=cur.id) }}" class="btn btn-primary">Urinishni davom ettirish</a>
+    {% elif qcount > 0 %}
+      <form method="post" action="{{ url_for('start_test', tid=t.id) }}" class="inline-form">
+        {{ csrf() }}
+        <button type="submit" class="btn btn-primary">Testni boshlash</button>
+      </form>
+    {% else %}
+      <span class="badge badge-warn">Savollar hali qo‘shilmagan</span>
+    {% endif %}
+
+    {% if me and me.role == 'admin' %}
+      <a href="{{ url_for('admin_questions', tid=t.id) }}" class="btn btn-ghost btn-sm">Savollar ({{ qcount }})</a>
+      <a href="{{ url_for('admin_test_edit', tid=t.id) }}" class="btn btn-ghost btn-sm">Tahrirlash</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Savollar soni</span>
+    <strong class="stat-value">{{ qcount }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Ajratilgan vaqt</span>
+    <strong class="stat-value">{{ t.duration_min ~ ' daq' if t.duration_min else 'Cheklanmagan' }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">O‘tish bali</span>
+    <strong class="stat-value">{{ t.pass_percent }}%</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Eng yaxshi natija</span>
+    <strong class="stat-value">{{ best ~ '%' if best is not none else '—' }}</strong>
+  </div>
+</div>
+
+{% if stats %}
+  <div class="card section-gap">
+    <h3>Umumiy natijalaringiz</h3>
+    <div class="test-meta">
+      <span>Jami urinishlar: <strong>{{ stats.taken }}</strong></span>
+      <span>O‘rtacha natija: <strong>{{ stats.avg }}%</strong></span>
+      <span>Eng yuqori ball: <strong>{{ stats.best }}%</strong></span>
+      <span>Muvaffaqiyatli: <strong>{{ stats.passed }}</strong></span>
+    </div>
+  </div>
+{% endif %}
+
+<div class="section">
+  <div class="section-head">
+    <h2>Ushbu test bo‘yicha urinishlar tarixi</h2>
+  </div>
+
+  {% if history %}
+    <div class="card table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Natija</th>
+            <th>To‘g‘ri javob</th>
+            <th>Holat</th>
+            <th>Sarflangan vaqt</th>
+            <th>Sana</th>
+            <th class="text-right">Batafsil</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td><strong>{{ h.percent }}%</strong></td>
+              <td>{{ h.score }} / {{ h.total }}</td>
+              <td>
+                {% if h.passed %}
+                  <span class="badge badge-pass">O‘tdi</span>
+                {% else %}
+                  <span class="badge badge-fail">O‘tmadi</span>
+                {% endif %}
+              </td>
+              <td>{{ h.duration_sec | dur }}</td>
+              <td>{{ h.finished_at | dt }}</td>
+              <td class="text-right">
+                <a href="{{ url_for('result', aid=h.id) }}" class="btn btn-ghost btn-xs">Ko‘rish</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card empty-box">
+      <p class="muted">Siz hali bu testni yakunlamagansiz.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+```[cite: 1]
+
+Kodda `start_test` (`POST`) va `csrf()` to‘g‘ri ulanishi, shuningdek `stats` bo‘lmasa ham xato bermasligi hisobga olingan[cite: 1]. Faylni `templates/test_intro.html` ga saqlab, `Ctrl + Shift + R` bilan sahifani yangilang.
+
+`app.py` dagi `test_intro` funksiyasida `stats` ni ham `render_template` ga yuborish qismi qo‘shilganini tekshirib ko‘rdingizmi?

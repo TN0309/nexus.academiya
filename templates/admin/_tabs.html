@@ -1,0 +1,6 @@
+<div class="admin-tabs">
+  <a href="{{ url_for('admin_home') }}" class="pill {% if request.endpoint == 'admin_home' %}active{% endif %}">Umumiy</a>
+  <a href="{{ url_for('admin_tests') }}" class="pill {% if request.endpoint in ('admin_tests', 'admin_test_new', 'admin_test_edit', 'admin_questions', 'admin_question_new', 'admin_question_edit', 'admin_import') %}active{% endif %}">Fanlar va testlar</a>
+  <a href="{{ url_for('admin_users') }}" class="pill {% if request.endpoint == 'admin_users' %}active{% endif %}">Foydalanuvchilar</a>
+  <a href="{{ url_for('admin_results') }}" class="pill {% if request.endpoint == 'admin_results' %}active{% endif %}">Natijalar</a>
+</div>

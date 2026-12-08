@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Natija: {{ t.title }} — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="result-card card">
+  <div class="result-top">
+    <div>
+      <span class="badge">{{ t.subject_name }}</span>
+      <h1>{{ t.title }}</h1>
+      {% if not own and owner %}
+        <p class="muted">Ishtirokchi: <strong>{{ owner.username }}</strong></p>
+      {% endif %}
+    </div>
+
+    <div class="stamp {% if a.passed %}stamp-pass{% else %}stamp-fail{% endif %}">
+      {{ 'O‘TDI' if a.passed else 'O‘TMADI' }}
+    </div>
+  </div>
+
+  <div class="result-metrics">
+    <div class="metric-box">
+      <span class="muted">Natija</span>
+      <strong>{{ a.percent }}%</strong>
+      <small class="muted">O‘tish: {{ t.pass_percent }}%</small>
+    </div>
+    <div class="metric-box">
+      <span class="muted">To‘g‘ri javoblar</span>
+      <strong>{{ a.score }} / {{ a.total }}</strong>
+      <small class="muted">Xato: {{ wrong }} · Javobsiz: {{ skipped }}</small>
+    </div>
+    <div class="metric-box">
+      <span class="muted">Sarflangan vaqt</span>
+      <strong>{{ a.duration_sec | dur }}</strong>
+      <small class="muted">{{ a.finished_at | dt }}</small>
+    </div>
+    <div class="metric-box">
+      <span class="muted">Eng yuqori ball</span>
+      <strong>{{ best ~ '%' if best is not none else '—' }}</strong>
+      <small class="muted">Shu test bo‘yicha</small>
+    </div>
+  </div>
+
+  <div class="result-actions">
+    <a href="{{ url_for('test_intro', tid=t.id) }}" class="btn btn-primary">Qayta topshirish / Test sahifasi</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Barcha testlar</a>
+    <a href="{{ url_for('history') }}" class="btn btn-ghost">Natijalar tarixi</a>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Savollar tahlili</h2>
+    <p class="muted">Har bir savol bo‘yicha belgilangan javob, to‘g‘ri variant va tushuntirish.</p>
+  </div>
+
+  <div class="review-list">
+    {% set letters = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+    {% for item in review %}
+      <article class="card review-item review-{{ item.status }}">
+        <div class="review-head">
+          <strong>{{ item.n }}-savol</strong>
+          <span class="badge {% if item.status == 'ok' %}badge-pass{% elif item.status == 'bad' %}badge-fail{% else %}badge-muted{% endif %}">
+            {% if item.status == 'ok' %}To‘g‘ri{% elif item.status == 'bad' %}Xato{% else %}Javobsiz{% endif %}
+          </span>
+        </div>
+
+        <p class="q-text">{{ item.text }}</p>
+
+        <div class="review-opts">
+          {% for opt in item.options %}
+            <div class="review-opt {% if opt.correct %}is-correct{% endif %} {% if opt.chosen and not opt.correct %}is-chosen-wrong{% endif %}">
+              <span class="omr-circle">{{ letters[loop.index0] if loop.index0 < letters|length else loop.index }}</span>
+              <span>{{ opt.t }}</span>
+              <span class="opt-tags">
+                {% if opt.correct %}<em class="tag-ok">To‘g‘ri javob</em>{% endif %}
+                {% if opt.chosen %}<em class="tag-mine">Sizning tanlovingiz</em>{% endif %}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if item.explanation %}
+          <div class="explanation-box">
+            <strong>Izoh:</strong> {{ item.explanation }}
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

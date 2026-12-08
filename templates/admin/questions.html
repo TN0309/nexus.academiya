@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Savollar: {{ t.title }} — Boshqaruv{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('admin_tests') }}">← Testlarga qaytish</a>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ t.title }}</h1>
+    <p class="muted">Savollar soni: <strong>{{ qs | length }}</strong> ta</p>
+  </div>
+  <div class="actions-row">
+    <a href="{{ url_for('admin_import', tid=t.id) }}" class="btn btn-secondary btn-sm">Matndan import</a>
+    <a href="{{ url_for('admin_question_new', tid=t.id) }}" class="btn btn-primary btn-sm">+ Savol qo‘shish</a>
+  </div>
+</div>
+
+{% include "admin/_tabs.html" %}
+
+{% if qs %}
+  <div class="review-list">
+    {% set letters = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+    {% for q in qs %}
+      <article class="card review-item">
+        <div class="review-head">
+          <strong>{{ loop.index }}-savol</strong>
+          <div class="actions-cell">
+            <a href="{{ url_for('admin_question_edit', qid=q.id) }}" class="btn btn-ghost btn-sm">Tahrirlash</a>
+            <form method="post" action="{{ url_for('admin_question_delete', qid=q.id) }}" class="inline-form" onsubmit="return confirm('Savol o‘chirilsinmi?');">
+              {{ csrf() }}
+              <button type="submit" class="btn btn-danger btn-sm">O‘chirish</button>
+            </form>
+          </div>
+        </div>
+        <p class="q-text">{{ q.text }}</p>
+        <ul class="plain-opts">
+          {% for opt in q.options %}
+            <li class="{% if loop.index0 == q.correct %}is-correct-text{% endif %}">
+              <strong>{{ letters[loop.index0] if loop.index0 < letters|length else loop.index }})</strong> {{ opt }}
+              {% if loop.index0 == q.correct %}<span class="badge badge-pass">To‘g‘ri</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-box">
+    <p class="muted">Bu testda hali savollar yo‘q.</p>
+    <a href="{{ url_for('admin_question_new', tid=t.id) }}" class="btn btn-primary btn-sm">Birinchi savolni qo‘shish</a>
+  </div>
+{% endif %}
+{% endblock %}

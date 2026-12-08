@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Natijalar tarixi — NexusAcademy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Natijalar tarixi</h1>
+    <p class="muted">Yakunlagan barcha test urinishlaringiz ro‘yxati.</p>
+  </div>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Yangi test ishlash</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Jami urinishlar</span>
+    <strong class="stat-value">{{ stats.taken }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">O‘rtacha foiz</span>
+    <strong class="stat-value">{{ stats.avg }}%</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Eng yaxshi natija</span>
+    <strong class="stat-value">{{ stats.best }}%</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">O‘tilgan testlar</span>
+    <strong class="stat-value">{{ stats.passed }}</strong>
+  </div>
+</div>
+
+{% if rows %}
+  <div class="card table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Test</th>
+          <th>Natija</th>
+          <th>Ball</th>
+          <th>Vaqt</th>
+          <th>Sana</th>
+          <th>Holat</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><a href="{{ url_for('test_intro', tid=r.test_id) }}"><strong>{{ r.title }}</strong></a></td>
+            <td><strong>{{ r.percent }}%</strong></td>
+            <td>{{ r.score }} / {{ r.total }}</td>
+            <td>{{ r.duration_sec | dur }}</td>
+            <td class="muted">{{ r.finished_at | dt }}</td>
+            <td>
+              <span class="badge {% if r.passed %}badge-pass{% else %}badge-fail{% endif %}">
+                {{ 'O‘tdi' if r.passed else 'O‘tmadi' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <a href="{{ url_for('result', aid=r.id) }}" class="btn btn-ghost btn-sm">Tahlil</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-box">
+    <p class="muted">Sizda hali yakunlangan test natijalari yo‘q.</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Testlarni ko‘rish</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Yangi savol' if is_new else 'Savolni tahrirlash' }} — {{ t.title }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('admin_questions', tid=t.id) }}">← Savollarga qaytish</a>
+</div>
+
+<div class="card form-card">
+  <p class="muted small-text">Test: <strong>{{ t.title }}</strong></p>
+  <h1>{{ 'Yangi savol qo‘shish' if is_new else 'Savolni tahrirlash' }}</h1>
+
+  <form method="post" class="form-stack">
+    {{ csrf() }}
+
+    <div class="field">
+      <label for="q-text">Savol matni</label>
+      <textarea id="q-text" name="text" rows="3" required placeholder="Savolni kiriting...">{{ q.text or '' }}</textarea>
+    </div>
+
+    {% set letters = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+    <div class="field">
+      <label>Variantlar (kamida 2 ta; to‘g‘ri javob radio tugmasini tanlang)</label>
+      <div class="opt-inputs">
+        {% for i in range(6) %}
+          <div class="opt-input-row">
+            <input type="radio" name="correct" value="{{ i }}" {% if q.correct_raw == i %}checked{% endif %} aria-label="{{ letters[i] }} variantni to‘g‘ri deb belgilash">
+            <span class="opt-letter">{{ letters[i] }})</span>
+            <input type="text" name="opt{{ i }}" value="{{ q.raw[i] if q.raw and i < q.raw|length else '' }}" placeholder="{{ letters[i] }} varianti{% if i >= 4 %} (ixtiyoriy){% endif %}">
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="q-expl">Tushuntirish / izoh <span class="muted">(ixtiyoriy)</span></label>
+      <textarea id="q-expl" name="explanation" rows="2" placeholder="Natija sahifasida ko‘rinadigan izoh">{{ q.explanation or '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Saqlash</button>
+      {% if is_new %}
+        <button type="submit" name="again" value="1" class="btn btn-secondary">Saqlash va yana qo‘shish</button>
+      {% endif %}
+      <a href="{{ url_for('admin_questions', tid=t.id) }}" class="btn btn-ghost">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

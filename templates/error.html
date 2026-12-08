@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }}{% endblock %}
+
+{% block content %}
+<div class="error-box card">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ text }}</p>
+  <div class="error-actions">
+    <a href="{{ url_for('dashboard') if me else url_for('landing') }}" class="btn btn-primary">Bosh sahifaga qaytish</a>
+  </div>
+</div>
+{% endblock %}

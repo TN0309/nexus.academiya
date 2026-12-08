@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if mode == 'register' %}Ro‘yxatdan o‘tish — NexusAcademy{% else %}Kirish — NexusAcademy{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-tabs">
+      <a href="{{ url_for('login', next=next) }}" class="auth-tab {% if mode != 'register' %}active{% endif %}">Kirish</a>
+      <a href="{{ url_for('register', next=next) }}" class="auth-tab {% if mode == 'register' %}active{% endif %}">Ro‘yxatdan o‘tish</a>
+    </div>
+
+    {% if mode == 'register' %}
+      <h1>Yangi akkaunt yaratish</h1>
+      <p class="muted auth-sub">Testlarda qatnashish va natijalaringizni saqlash uchun ma’lumotlarni kiriting.</p>
+
+      <form method="post" action="{{ url_for('register') }}" class="form-stack" novalidate>
+        {{ csrf() }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="field">
+          <label for="username">Ismingiz</label>
+          <input id="username" name="username" type="text" maxlength="30" required
+                 value="{{ username or '' }}" placeholder="Masalan: Jasurbek">
+        </div>
+
+        <div class="field">
+          <label for="email">Email manzil</label>
+          <input id="email" name="email" type="email" required
+                 value="{{ email or '' }}" placeholder="name@example.com">
+        </div>
+
+        <div class="field">
+          <label for="phone">Telefon raqam <span class="muted">(ixtiyoriy)</span></label>
+          <input id="phone" name="phone" type="tel"
+                 value="{{ phone or '' }}" placeholder="+998 90 123 45 67">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Ro‘yxatdan o‘tish</button>
+      </form>
+
+      {% if suggest_login %}
+        <div class="auth-hint">
+          Bu email allaqachon bor. <a href="{{ url_for('login', next=next) }}">Kirish sahifasiga o‘tish</a>
+        </div>
+      {% endif %}
+
+      <div class="auth-switch">
+        Akkauntingiz bormi? <a href="{{ url_for('login', next=next) }}">Kirish</a>
+      </div>
+
+    {% else %}
+      <h1>Tizimga kirish</h1>
+      <p class="muted auth-sub">Akkauntingizga kirish uchun ro‘yxatdan o‘tgan email manzilni kiriting.</p>
+
+      <form method="post" action="{{ url_for('login') }}" class="form-stack" novalidate>
+        {{ csrf() }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="field">
+          <label for="email">Email manzil</label>
+          <input id="email" name="email" type="email" required autofocus
+                 value="{{ email or '' }}" placeholder="name@example.com">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Kirish</button>
+      </form>
+
+      {% if suggest_register %}
+        <div class="auth-hint">
+          Akkaunt topilmadi. <a href="{{ url_for('register', next=next) }}">Ro‘yxatdan o‘tish</a>
+        </div>
+      {% endif %}
+
+      <div class="auth-switch">
+        Hali akkauntingiz yo‘qmi? <a href="{{ url_for('register', next=next) }}">Ro‘yxatdan o‘tish</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
